@@ -1,0 +1,8 @@
+1. Prefix sum is calculated as
+1. The formula is Normally:
+
+sum(L,R)=prefix[R]-prefix[L-1]
+
+But when L = 0:
+
+sum(0,R)=prefix[R]
