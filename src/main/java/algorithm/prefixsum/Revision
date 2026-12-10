@@ -1,0 +1,508 @@
+# PREFIX SUM + HASHMAP — REVISION NOTES
+## Level 2: Questions 6 & 7
+
+==================================================
+QUESTION 6: CHECK IF SUBARRAY SUM K EXISTS
+==================================================
+
+**Goal:** Check whether at least one subarray has sum K.
+
+**HashMap:** Prefix Sum → Index
+
+**Initialisation:**
+```java
+map.put(0, -1);
+```
+- 0 = initial prefix sum.
+- -1 = imaginary index before the array starts.
+
+**Logic:**
+```java
+sum += arr[i];
+
+if (map.containsKey(sum - k)) {
+    return true;
+}
+
+map.put(sum, i);
+```
+
+**Why search for sum - k?**
+
+Subarray Sum = Current Prefix Sum - Previous Prefix Sum
+
+Therefore:
+Previous Prefix Sum = Current Sum - K
+
+**Important learnings:**
+1. Don't search directly for K.
+2. Search for `sum - k` to find the required previous prefix sum.
+3. Use `containsKey()` because we only need to check existence.
+4. Store the index because the problem asks whether a subarray exists.
+5. Check BEFORE storing the current prefix sum.
+6. `map.put(0, -1)` handles subarrays starting at index 0.
+
+**Example:**
+```java
+arr = {1, 2, 3, 4};
+k = 7;
+Output = true;
+Subarray = {3, 4};
+```
+
+**Complexity:**
+- Time: O(n) average.
+- Space: O(n).
+
+==================================================
+QUESTION 7: COUNT SUBARRAYS WITH SUM K
+==================================================
+
+**Goal:** Count the total number of subarrays having sum K.
+
+**HashMap:** Prefix Sum → Frequency
+
+**Initialisation:**
+```java
+map.put(0, 1);
+```
+- 0 = initial prefix sum.
+- 1 = initial prefix sum has occurred once.
+
+**Logic:**
+```java
+sum += arr[i];
+
+// Count matching previous prefix sums
+count += map.getOrDefault(sum - k, 0);
+
+// Update current prefix sum frequency
+map.put(sum, map.getOrDefault(sum, 0) + 1);
+```
+
+**Why use getOrDefault()?**
+
+- `containsKey()` only checks whether a key exists.
+- `getOrDefault()` returns how many times the key exists.
+- Add that frequency to count because multiple previous prefix sums may match.
+
+**Important learnings:**
+1. Search for `sum - k`, not directly K.
+2. Use frequency instead of index.
+3. Add the frequency to count, not just 1.
+4. Use `map.put(0, 1)`, NOT `map.put(0, -1)`.
+5. Check before updating the current prefix sum frequency.
+6. One prefix sum can occur multiple times.
+
+**Example:**
+```java
+arr = {1, 1, 1};
+k = 2;
+Output = 2;
+
+Subarray 1 = arr[0..1] = {1, 1};
+Subarray 2 = arr[1..2] = {1, 1};
+```
+
+**Complexity:**
+- Time: O(n) average.
+- Space: O(n).
+
+==================================================
+MOST IMPORTANT DIFFERENCES
+==================================================
+
+| Concept | Q6: Exists | Q7: Count |
+|---|---|---|
+| Objective | Boolean | Integer |
+| Map stores | Prefix Sum → Index | Prefix Sum → Frequency |
+| Initial value | (0, -1) | (0, 1) |
+| Lookup | containsKey() | getOrDefault() |
+| Update | map.put(sum, i) | Increment frequency |
+| Result | true/false | Total count |
+
+==================================================
+COMMON FORMULA — REMEMBER THIS!
+==================================================
+
+Previous Prefix Sum = Current Prefix Sum - K
+
+Subarray Sum = Current Prefix Sum - Previous Prefix Sum
+
+Both questions use the SAME mathematical formula.
+Only the HashMap value and lookup operation change.
+
+==================================================
+INTERVIEW MEMORY TRICK
+==================================================
+
+Q6 = EXISTS → STORE INDEX → CHECK containsKey()
+
+Q7 = COUNT → STORE FREQUENCY → USE getOrDefault()
+
+Both = O(n) time and O(n) space.
+
+--------------------------------------------LONGEST SUBARRAY WITH SUM K-----------------------------------------
+PREFIX SUM + HASHMAP
+
+1. HashMap stores:
+   PrefixSum -> FirstIndex
+
+2. Initialise:
+   map.put(0, -1);
+
+3. Calculate running sum:
+   sum += arr[i];
+
+4. Find required prefix sum:
+   requiredSum = sum - k;
+
+5. If requiredSum exists:
+   length = currentIndex - previousIndex;
+   maxLength = Math.max(maxLength, length);
+
+6. Store prefix sum only if not already present.
+
+IMPORTANT:
+- map.get(sum-k) gives an INDEX, not length.
+- Length = current index - previous index.
+- Never overwrite the first occurrence.
+- Check before storing the current prefix sum.
+
+Time Complexity: O(n)
+Space Complexity: O(n)
+--------------------------------------------LONGEST SUBARRAY WITH SUM K-----------------------------------------
+
+--------------------------------------------SUBARRAY SUM DIVISIBLE BY K------------------------------------------
+=========================================================
+QUESTION 4: COUNT SUBARRAYS WHOSE SUM IS DIVISIBLE BY K
+=========================================================
+
+APPROACH: PREFIX SUM + HASHMAP (REMAINDER FREQUENCY)
+
+1. CORE LOGIC
+   - A subarray sum is divisible by K if:
+     (currentPrefixSum - previousPrefixSum) % K == 0
+
+   - This means both prefix sums must have the SAME remainder.
+
+2. WHAT DOES HASHMAP STORE?
+   - Key   = Remainder
+   - Value = Frequency (how many times that remainder appeared)
+
+3. INITIALIZATION
+   map.put(0, 1);
+
+   - Represents an imaginary prefix sum of 0 before the array.
+   - Helps count subarrays starting from index 0.
+
+4. IMPORTANT CODE
+   int remainder = ((sum % k) + k) % k;
+
+   - Handles negative remainders in Java.
+   - Keeps remainder between 0 and k-1.
+
+   count += map.getOrDefault(remainder, 0);
+
+   - Finds how many PREVIOUS prefix sums have the same remainder.
+   - Each previous occurrence gives one valid subarray.
+   - Adds newly found subarrays to the total count.
+
+   map.put(remainder, map.getOrDefault(remainder, 0) + 1);
+
+   - Records the CURRENT remainder for future elements.
+   - Increases its frequency by 1.
+
+5. IMPORTANT DIFFERENCE
+   count = Total number of valid subarrays found so far.
+   map   = Frequency of previously seen remainders.
+
+   Example:
+   Before processing current remainder = 4:
+   map = {0=1, 4=2}
+   count = 1
+
+   Step 1: count += 2
+           count = 3
+           (Found 2 new valid subarrays)
+
+   Step 2: map.put(4, 3)
+           map = {0=1, 4=3}
+           (Recorded current remainder for future use)
+
+6. ORDER IS IMPORTANT
+   First:  Update count using PREVIOUS occurrences.
+   Second: Store the CURRENT remainder in the map.
+
+   Do NOT update the map before counting.
+   Otherwise, the current prefix could match itself,
+   incorrectly counting an empty subarray.
+
+7. COMMON MISTAKES
+   - Storing complete prefix sum instead of remainder.
+   - Using sum % k directly without handling negatives.
+   - Adding +1 manually instead of using previous frequency.
+   - Updating the map before updating count.
+   - Confusing count with map frequency.
+
+8. COMPLEXITY
+   Time:  O(n)
+   Space: O(min(n, k)) for positive K.
+
+=========================================================
+REMEMBER THIS PATTERN
+=========================================================
+
+Count subarrays with sum K:
+    Prefix Sum -> Frequency of prefix sums
+
+Count subarrays divisible by K:
+    Prefix Sum -> Remainder -> Frequency
+
+KEY LINE TO REMEMBER:
+    count += map.getOrDefault(remainder, 0);
+
+    Every previous occurrence of the same remainder
+    gives one valid subarray ending at the current index.
+
+    5. Interview revision – remember these points
+    - Map key: Remainder.
+    - Map value: Frequency of that remainder.
+    - Count: Total valid subarrays.
+    - Why same remainder? Difference between two prefix sums with the same remainder is divisible by K.
+    - Why map.put(0,1)? To handle subarrays starting at index 0.
+    - Why count before map update? To consider only previous prefix sums, not the current one.
+    - Why normalize remainder? To handle negative numbers correctly in Java.
+    - Time complexity: O(n).
+    - Space complexity: O(min(n, k)) for positive
+=========================================================
+
+
+*/-------------------------SUBARRAY SUM DIVISIBLE BY K-------------------------------------*/
+
+/*
+=========================================================
+QUESTION 5: LONGEST SUBARRAY WITH EQUAL NUMBER OF 0s AND 1s
+=========================================================
+
+APPROACH: PREFIX SUM + HASHMAP
+
+PROBLEM:
+Given a binary array, find the length of the longest
+contiguous subarray containing equal number of 0s and 1s.
+
+1. CORE CONCEPT
+   - Replace every 0 with -1.
+   - Keep every 1 as +1.
+   - Equal number of 0s and 1s means subarray sum = 0.
+
+   Example:
+   Original:  {0, 1, 0, 1}
+   Converted: {-1, 1, -1, 1}
+   Sum = 0
+
+2. WHAT DOES HASHMAP STORE?
+   - Key   = Prefix Sum
+   - Value = First occurrence index of that prefix sum.
+
+3. INITIALIZATION
+   map.put(0, -1);
+
+   - Represents an imaginary prefix sum of 0
+     before the array starts.
+   - Handles subarrays starting from index 0.
+
+4. MAIN LOGIC
+
+   if (arr[i] == 0)
+       sum += -1;
+   else
+       sum += 1;
+
+   - Convert 0 to -1 and 1 to +1.
+
+   if (map.containsKey(sum)) {
+       int length = i - map.get(sum);
+       maxLength = Math.max(length, maxLength);
+   }
+
+   - Repeated prefix sum means the subarray sum is 0.
+   - Calculate its length.
+   - Update maximum length.
+
+   else {
+       map.put(sum, i);
+   }
+
+   - Store only the FIRST occurrence of prefix sum.
+
+5. WHY STORE ONLY FIRST OCCURRENCE?
+   - Earliest index gives the longest possible subarray.
+   - Do not overwrite an existing prefix sum.
+
+6. IMPORTANT LEARNINGS
+   - Subarray must be contiguous.
+   - Equal zeros and ones become a zero-sum problem.
+   - Repeated prefix sum indicates a zero-sum subarray.
+   - Length = Current Index - Previous Index.
+   - Use Math.max() to find the longest length.
+
+7. COMMON MISTAKES
+   - Forgetting to convert 0 into -1.
+   - Storing the current index every time.
+   - Using previous index directly instead of calculating length.
+   - Forgetting map.put(0, -1).
+
+8. COMPLEXITY
+   Time:  O(n)
+   Space: O(n)
+
+=========================================================
+IMPORTANT COMPARISON: QUESTION 3 vs QUESTION 5
+=========================================================
+
+Q3: LONGEST SUBARRAY WITH SUM K
+    Required prefix sum = currentSum - K
+    Length = i - map.get(currentSum - K)
+
+Q5: LONGEST SUBARRAY WITH EQUAL 0s AND 1s
+    Convert 0 to -1.
+    Required prefix sum = currentSum
+    Length = i - map.get(currentSum)
+
+REMEMBER:
+Question 5 is the Longest Subarray with Sum K pattern
+where K = 0, after converting 0 into -1.
+=========================================================
+*/Key interview takeaway: Whenever a problem asks for equal numbers of 0s and 1s, think of converting 0 → -1 and solving a longest zero-sum subarray problem.
+
+/*
+=========================================================
+QUESTION 6: COUNT SUBARRAYS WITH EQUAL NUMBER OF 0s AND 1s
+=========================================================
+
+APPROACH: PREFIX SUM + HASHMAP (FREQUENCY)
+
+PROBLEM:
+Count the total number of contiguous subarrays containing
+equal number of zeros and ones.
+
+1. CORE CONCEPT
+   - Replace every 0 with -1.
+   - Keep every 1 as +1.
+   - Equal number of zeros and ones means subarray sum = 0.
+
+   Example:
+   Original:  {0, 1, 0, 1}
+   Converted: {-1, 1, -1, 1}
+
+2. WHAT DOES HASHMAP STORE?
+   - Key   = Prefix Sum
+   - Value = Frequency of that prefix sum.
+
+3. INITIALIZATION
+   map.put(0, 1);
+
+   - Represents an imaginary prefix sum of 0
+     before the array starts.
+   - Helps count subarrays starting at index 0.
+
+4. MAIN LOGIC
+
+   if (arr[i] == 0)
+       sum += -1;
+   else
+       sum += 1;
+
+   - Convert 0 to -1 and 1 to +1.
+
+   count += map.getOrDefault(sum, 0);
+
+   - Check how many times the current prefix sum
+     appeared previously.
+   - Every previous occurrence gives one valid
+     subarray ending at the current index.
+   - Add those occurrences to total count.
+
+   map.put(sum, map.getOrDefault(sum, 0) + 1);
+
+   - Store the current prefix sum.
+   - If already present, increase its frequency.
+   - If absent, initialize its frequency to 1.
+
+5. IMPORTANT DIFFERENCE
+
+   count = Total valid subarrays found so far.
+
+   map = Frequency of previously seen prefix sums.
+
+   Example:
+   map = {0=1, -1=2}
+   sum = -1
+   count = 3
+
+   Step 1:
+   count += map.getOrDefault(-1, 0);
+   count = 3 + 2 = 5
+
+   Step 2:
+   map.put(-1, 3);
+   map = {0=1, -1=3}
+
+6. ORDER IS IMPORTANT
+
+   FIRST:
+   count += map.getOrDefault(sum, 0);
+
+   SECOND:
+   map.put(sum, map.getOrDefault(sum, 0) + 1);
+
+   - Count using PREVIOUS occurrences first.
+   - Then store the CURRENT prefix sum.
+   - Never update the map before counting.
+
+7. COMMON MISTAKES
+   - Forgetting to convert 0 into -1.
+   - Using map.put(0, -1) instead of map.put(0, 1).
+   - Updating the map only when sum already exists.
+   - Forgetting to store the first occurrence.
+   - Confusing frequency with index.
+   - Updating the map before calculating count.
+
+8. COMPLEXITY
+   Time:  O(n)
+   Space: O(n)
+
+=========================================================
+IMPORTANT COMPARISON: QUESTION 5 vs QUESTION 6
+=========================================================
+
+Q5: LONGEST SUBARRAY WITH EQUAL 0s AND 1s
+
+   HashMap = Prefix Sum -> First Index
+   Initial = map.put(0, -1)
+   Repeated sum:
+       length = i - map.get(sum)
+       maxLength = Math.max(maxLength, length)
+   Store only if prefix sum is absent.
+
+Q6: COUNT SUBARRAYS WITH EQUAL 0s AND 1s
+
+   HashMap = Prefix Sum -> Frequency
+   Initial = map.put(0, 1)
+   Repeated sum:
+       count += map.getOrDefault(sum, 0)
+   Update frequency at every iteration.
+
+=========================================================
+REMEMBER
+=========================================================
+
+LONGEST  -> Store FIRST INDEX.
+COUNT    -> Store FREQUENCY.
+
+Same transformation: 0 -> -1, 1 -> +1.
+Same principle: Repeated prefix sum means zero-sum subarray.
+=========================================================
+*/
+
