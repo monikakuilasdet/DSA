@@ -1,0 +1,35 @@
+---------------------------concept---------------------------------------------
+
+We don't search directly for k because the current running sum is not necessarily equal to the target.
+We search for the remaining sum: currentSum - k.
+
+Think of it this way:
+
+Suppose:
+- Current running sum = 10
+- Target sum = 7
+We need to find a previous prefix sum that contributes the remaining 3.
+10 - 3 = 7
+
+So we search for 10 - 7 = 3 in the HashMap.
+Why does this work?
+There can be many possible starting and ending positions for a subarray.
+
+Instead of checking every possible subarray, we:
+1. Calculate the current running sum.
+2. Calculate the required previous prefix sum (currentSum - k).
+3. Check whether that previous sum exists in the HashMap.
+4. If it exists, we found a subarray whose sum is k.
+The key formula to remember:
+{Previous Prefix Sum} = {Current Prefix Sum} - k}
+
+
+
+1. Prefix sum is calculated as
+1. The formula is Normally:
+
+sum(L,R)=prefix[R]-prefix[L-1]
+
+But when L = 0:
+
+sum(0,R)=prefix[R]

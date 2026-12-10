@@ -1,4 +1,4 @@
-package algorithm.prefixsum.basicprefixsum;
+package algorithm.prefixsum.basicprefixsum.Basic;
 
 public class EquilibriumIndex
 {
